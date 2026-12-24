@@ -6,6 +6,18 @@ OCR-Bububbler-1.6.1-Windows.exe. Подтвердите папку устано�
 Установщик автоматически обновит прежнюю версию ILIN OCR.
 Откройте «Плагины → OCR-Bububbler» в Photoshop.
 
+Если плагин не запускается
+
+1. Если панели нет в меню «Плагины», закройте Photoshop и повторите
+   установку. Проверьте, что выбрана папка нужной версии Photoshop.
+2. При ошибке «Модуль OCR не запустился» закройте Photoshop.
+   Скачайте Evergreen Bootstrapper с сайта Microsoft
+   https://developer.microsoft.com/microsoft-edge/webview2/#download
+   Установите Microsoft Edge WebView2 Runtime и откройте Photoshop снова.
+3. В Photoshop 24 и 25 разрешите открыть start.ilinocr через
+   OCR-Bububbler-Worker. Если приложения нет в списке, переустановите
+   плагин под той учётной записью Windows, в которой работаете.
+
 Горячие клавиши
 
 Нажмите шестерёнку справа от поля «Первый №». Нажмите «Задать»
