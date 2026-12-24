@@ -4,7 +4,7 @@ const delay = milliseconds => new Promise(resolve => setTimeout(resolve, millise
 const readyTimeout = 15_000;
 const requestTimeout = 240_000;
 
-export function makeBridge(view) {
+export function makeBridge(view, mac = false) {
   let ready = false;
   let wake;
   let sequence = 0;
@@ -57,7 +57,7 @@ export function makeBridge(view) {
         try { send("hello"); } catch { /* WebView may still be starting. */ }
       });
     }
-    if (!ready) throw new Error("Модуль OCR не запустился. Проверьте WebView2 и перезапустите Photoshop.");
+    if (!ready) throw new Error(mac ? "Модуль OCR не запустился. Проверьте обновления macOS и перезапустите Photoshop." : "Модуль OCR не запустился. Проверьте WebView2 и перезапустите Photoshop.");
   }
 
   return {

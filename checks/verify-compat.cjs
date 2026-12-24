@@ -8,7 +8,8 @@ const { basename, dirname, join } = require("node:path");
 const { tmpdir } = require("node:os");
 const { runInNewContext } = require("node:vm");
 const { setTimeout: wait } = require("node:timers/promises");
-const { chromium } = require("playwright-core");
+const { chromium, webkit } = require("playwright-core");
+const mac = process.env.ILIN_MAC === "1";
 const { JSDOM } = require("jsdom");
 const { zipSync, strToU8 } = require("fflate");
 
@@ -55,7 +56,11 @@ async function test(browser,base,version) {
   // Tesseract writes glyph statistics to stderr during normal recognition.
   page.on("console",m=>{if(m.type()==="error" && /refused|security policy|blocked|uncaught|failed to load/i.test(m.text()))errors.push(m.text());});
   await page.exposeFunction("emitWorkerMessage",msg=>{child.stdin.write(msg+"\n");});
-  await page.addInitScript(()=>{
+  if (mac) await page.addInitScript(()=>{
+    window.webkit = {messageHandlers:{ocr:{postMessage:msg=>window.emitWorkerMessage(msg)}}};
+    window.deliver = msg=>window.ocrRequest(JSON.parse(msg));
+  });
+  else await page.addInitScript(()=>{
     Object.defineProperty(window.chrome,"webview",{value:{
       postMessage:msg=>window.emitWorkerMessage(msg),
       addEventListener:(kind,fn)=>{if(kind==="message")window.deliver=msg=>fn({data:msg});},
@@ -75,7 +80,7 @@ async function test(browser,base,version) {
       if(obj.kind==="begin")actions.push(obj.action);
       queue=queue.then(()=>page.evaluate(s=>window.deliver(s),msg)).catch(e=>errors.push(e));
     });
-    await page.goto(origin+"worker.html");
+    await page.goto(mac ? require("node:url").pathToFileURL(join(panel,"worker.html")).href : origin+"worker.html");
     return "";
   }};
   const uxp={
@@ -157,7 +162,7 @@ async function test(browser,base,version) {
   try{
     runInNewContext(await fs.readFile(join(panel,"panel.js"),"utf8"),{
       window,document,localStorage:window.localStorage,
-      require:name=>({photoshop:ps,uxp,os:{platform:()=>"win32"}})[name],
+      require:name=>({photoshop:ps,uxp,os:{platform:()=>mac?"darwin":"win32"}})[name],
       Uint8Array,ArrayBuffer,DataView,setTimeout,clearTimeout,console,
     });
     assert.equal(document.querySelector("webview"),null);
@@ -228,7 +233,7 @@ async function test(browser,base,version) {
 
 (async()=>{
   const base=await fs.mkdtemp(join(tmpdir(),"ilin-compat-test-"));
-  const browser=await chromium.launch({
+  const browser=mac ? await webkit.launch() : await chromium.launch({
     executablePath:"/usr/bin/chromium",
     args:["--no-sandbox","--disable-dev-shm-usage","--disable-background-networking"],
     env:{...process.env,XDG_CACHE_HOME:"/tmp/ilin-test-cache",XDG_CONFIG_HOME:"/tmp/ilin-test-config"},

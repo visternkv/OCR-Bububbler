@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright-core");
+const { chromium, webkit } = require("playwright-core");
+const mac = process.env.ILIN_MAC === "1";
 const { createServer } = require("node:http");
 const { createReadStream, statSync } = require("node:fs");
 const { extname, resolve } = require("node:path");
@@ -21,7 +22,7 @@ const { extname, resolve } = require("node:path");
     server.listen(0, "127.0.0.1", ready);
   });
   const origin = "http://127.0.0.1:" + server.address().port;
-  const browser = await chromium.launch({
+  const browser = mac ? await webkit.launch() : await chromium.launch({
     executablePath: "/usr/bin/chromium",
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-background-networking"],
     env: { ...process.env, XDG_CACHE_HOME: "/tmp/ilin-test-cache", XDG_CONFIG_HOME: "/tmp/ilin-test-config" },
@@ -39,7 +40,7 @@ const { extname, resolve } = require("node:path");
     const resources = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     page.on("request", (request) => resources.push(request.url()));
-    await page.goto(origin + "/test-workers.html");
+    await page.goto(mac ? require("node:url").pathToFileURL(resolve(root,"test-workers.html")).href : origin + "/test-workers.html");
     await page.waitForFunction(() => messages.some(({kind}) => kind === "ready"));
     const result = await page.evaluate(async () => {
       const recognize = async (language, wording, {directKorean = false, vertical = false, faint = false, outlined = false} = {}) => {

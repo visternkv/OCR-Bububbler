@@ -38,10 +38,23 @@ function packaged(name) {
   return pending;
 }
 
+// WebKit gives file: and plugin: documents opaque origins. Their workers
+// cannot fetch blob URLs created by the parent. Package the model bytes
+// with the worker and keep the executable core in the worker script.
+const isolatedWebKit = typeof MAC_BUILD !== "undefined" && MAC_BUILD;
+function dataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 const urls = new Map();
 
 async function assetURL(name) {
-  if (!urls.has(name)) urls.set(name, packaged(name).then(blob => URL.createObjectURL(blob)).catch(error => {
+  if (!urls.has(name)) urls.set(name, packaged(name).then(blob => isolatedWebKit ? dataURL(blob) : URL.createObjectURL(blob)).catch(error => {
     urls.delete(name);
     throw error;
   }));
@@ -53,13 +66,13 @@ const modelOrigin = "https://ilin-ocr.invalid";
 
 async function tesseractOptions(language, core) {
   const [coreURL, workerPath] = await Promise.all([
-    assetURL(core),
-    tesseractWorkerURL(language),
+    isolatedWebKit ? modelOrigin : assetURL(core),
+    tesseractWorkerURL(language, core),
   ]);
   return { corePath: coreURL + "#core.js", workerPath, langPath: modelOrigin, cacheMethod: "none" };
 }
 
-function tesseractWorkerURL(language) {
+function tesseractWorkerURL(language, core) {
   if (tesseractWorkers.has(language)) return tesseractWorkers.get(language);
   const script = (async () => {
     const names = language.split("+").map(id => id + ".traineddata.gz");
@@ -75,7 +88,7 @@ globalThis.fetch = (url, options) => {
   return Promise.reject(new Error("Missing bundled OCR asset"));
 };
 `;
-    return URL.createObjectURL(new Blob([assetLoader, worker], { type: "text/javascript" }));
+    return URL.createObjectURL(new Blob([isolatedWebKit ? await packaged(core) : "", "\n", assetLoader, worker], { type: "text/javascript" }));
   })().catch(error => {
     tesseractWorkers.delete(language);
     throw error;
@@ -92,6 +105,7 @@ async function makeKoreanWorker() {
       "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm", "korean-dict.txt",
       "ch_PP-OCRv5_det_mobile.onnx", "korean_PP-OCRv5_rec_mobile.onnx",
     ];
+    if (isolatedWebKit) names.shift(); // Runtime JS is linked into the module worker.
     const [script, ...files] = await Promise.all([packaged("korean-worker.js"), ...names.map(assetURL)]);
     const configuration = JSON.stringify(Object.fromEntries(names.map((name, index) => [name, files[index]])));
     return URL.createObjectURL(new Blob(

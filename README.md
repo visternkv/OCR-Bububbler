@@ -1,11 +1,17 @@
 # OCR-Bububbler
 
-Плагин для тайпа манхвы и манги в **Photoshop 24.0 и новее** на Windows x64. Распознаёт корейский, японский и упрощённый китайский текст, нумерует бабблы и расставляет готовый перевод по номерам. OCR работает офлайн.
-**[Скачать версию 1.6.1 с Google Диска](https://drive.google.com/file/d/1EIzUIyru8sh4nnYrq8UZdt8aR9SXy8EA/view)**.
+Плагин для тайпа манхвы и манги в **Photoshop 24.0 и новее** на Windows и macOS. Распознаёт корейский, японский и упрощённый китайский текст, нумерует бабблы и расставляет готовый перевод по номерам. OCR работает офлайн.
+
+**Скачать 1.6.1 с Google Диска** · [Windows x64](https://drive.google.com/file/d/1EIzUIyru8sh4nnYrq8UZdt8aR9SXy8EA/view) · [macOS 14+, Apple Silicon и Intel (бета)](https://drive.google.com/file/d/1o787GEdCRUS4hTfK9T_pB7fLf-4kYLJI/view)
 
 ## Установка
 
-Закройте Photoshop, распакуйте ZIP и запустите `OCR-Bububbler-1.6.1-Windows.exe`. Установщик найдёт Photoshop и обновит предыдущую версию. После запуска Photoshop откройте **Плагины → OCR-Bububbler**.
+Закройте Photoshop и распакуйте ZIP целиком.
+
+- **Windows** — запустите `OCR-Bububbler-1.6.1-Windows.exe`.
+- **Mac** — откройте `Install.command` рядом с папкой `OCR-Bububbler`. Выберите Photoshop, если версий несколько, и нажмите Enter. [Инструкция для Mac](macos/INSTALL.txt)
+
+После установки откройте **Плагины → OCR-Bububbler** в Photoshop.
 
 ## Как пользоваться
 
@@ -18,6 +24,7 @@
 
 ## Если плагин не запускается
 
-- **Плагина нет в меню.** Закройте Photoshop и запустите установщик повторно. Установщик автоматически удаляют прошлую версию.
-- **«Модуль OCR не запустился».** Закройте Photoshop. Установите [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download) через **Evergreen Bootstrapper**, затем снова откройте Photoshop.
-- **Photoshop 24 или 25 просит открыть `start.ilinocr`.** Выберите **OCR-Bububbler-Worker** и разрешите запуск. Если приложения нет в списке, повторите установку плагина под своей учётной записью Windows.
+- **Плагина нет в меню.** Закройте Photoshop и повторите установку, проверив выбранную версию.
+- **Windows.** При ошибке OCR установите [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download) через **Evergreen Bootstrapper** и перезапустите Photoshop.
+- **Mac.** Обновите Safari и перезапустите Photoshop. Бета-версия без подписи Developer ID и нотарификации Apple. Если macOS блокирует запуск, проверьте предупреждение в разделе «Конфиденциальность и безопасность».
+- **Photoshop 24 и 25.** Разрешите открыть `start.ilinocr` через **OCR-Bububbler-Worker**. Если приложения нет в списке, повторите установку под своей учётной записью.

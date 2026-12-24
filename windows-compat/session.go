@@ -206,7 +206,7 @@ func (s *session) tick() (bool, error) {
 		return false, nil
 	}
 	if !s.online && time.Since(s.last) > 25*time.Second {
-		return false, errors.New("WebView2 did not start")
+		return false, errors.New("OCR webview did not start")
 	}
 	if s.online && !s.processing && s.exists("submit") {
 		// UXP can create the empty file before its write completes on Windows.

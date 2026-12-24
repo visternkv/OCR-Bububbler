@@ -2724,7 +2724,7 @@ function alignBlurredRows(known, readings, toPage, replaced) {
   if (readings.length < 2 || !known.length) return known;
   const rows = readings.filter(r => r.confidence >= .97 && (r.glyphMinimum ?? r.minimum) >= .9
     && r.minimum >= .58 && (r.text.match(SYLLABLE)?.length ?? 0) >= 3)
-    .map(r => ({ ink: toPage(r.box), key: readingKey(r.text) }));
+    .map(r => ({ ink: toPage(r.box), key: readingKey(r.text), text: r.text, minimum: r.minimum }));
   if (rows.length < 2) return known;
   return known.map(line => {
     if (line.source !== "ocr" || line.vertical || !line.balloon?.closedContour
@@ -2742,7 +2742,14 @@ function alignBlurredRows(known, readings, toPage, replaced) {
     const { ink } = anchors[0];
     const stacked = matches.some(other => overlapRatio(ink, other.ink) < .12
       && Math.abs(ink.x + ink.width / 2 - other.ink.x - other.ink.width / 2) < Math.max(ink.width, other.ink.width) * .4);
-    return stacked ? { ...line, ink } : line;
+    if (!stacked) return line;
+    // A slanted exclamation mark may look like an unmatched closing
+    // parenthesis. Require agreement on all letters and the final glyph.
+    const anchor = anchors[0];
+    const original = anchor.key === key && anchor.minimum >= .97 && /[!?]$/u.test(anchor.text)
+      && /^[가-힣 ]+[)）]$/u.test(line.original)
+      ? line.original.slice(0, -1) + anchor.text.slice(-1) : line.original;
+    return { ...line, ink, original };
   });
 }
 

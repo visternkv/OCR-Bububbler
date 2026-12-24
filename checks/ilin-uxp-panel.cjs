@@ -4,6 +4,7 @@ const { join } = require("node:path");
 const { runInNewContext } = require("node:vm");
 const { JSDOM } = require("jsdom");
 const { inflateSync } = require("fflate");
+const mac = process.env.ILIN_MAC === "1";
 const folder = process.env.ILIN_PANEL_DIR || join(__dirname, "../photoshop-plugin/src");
 const html = readFileSync(join(folder, "index.html"), "utf8");
 const script = process.env.ILIN_PANEL_DIR
@@ -151,7 +152,7 @@ const files = {
         async getMetadata() { return { size: exportedProject.length }; },
         async read() { return exportedProject; },
       };
-      assert.deepEqual(Array.from(types), ["txt;*.docx"], "The native picker has one filter for both formats");
+      assert.deepEqual(Array.from(types), mac ? ["txt","docx"] : ["txt;*.docx"], "The native picker has one filter for both formats");
       return selectedFile;
     },
   }
@@ -327,7 +328,7 @@ const legacyKeys = JSON.stringify([
 ]);
 window.localStorage.setItem("ilin.ocr.shortcuts.v1", legacyKeys);
 runInNewContext(script,{
-  document,window,localStorage:window.localStorage,require:name=>({photoshop:ps,uxp,os:{platform:()=>"win11"}})[name],AbortController,Uint8Array,ArrayBuffer,DataView,
+  document,window,localStorage:window.localStorage,require:name=>({photoshop:ps,uxp,os:{platform:()=>mac?"darwin":"win11"}})[name],AbortController,Uint8Array,ArrayBuffer,DataView,
   setTimeout,clearTimeout, console:{warn(...args){warnings.push(args);},error(...args){warnings.push(args);}},
 });
 const status = () => el("status").textContent;
@@ -401,6 +402,10 @@ function assertPhraseOrder(numbers) {
   assert.equal(document.querySelector('[data-binding="position-3"] .shortcut-key').textContent,"Задать");
   assert.equal(document.querySelector('[data-binding="cancel"] .shortcut-key').textContent,"F9");
   assert.equal(window.localStorage.getItem("ilin.ocr.shortcuts.v1"),legacyKeys);
+  if(mac){
+    setKey("import-translation","KeyI",{metaKey:true,altKey:true});
+    assert.equal(document.querySelector('[data-binding="import-translation"] .shortcut-key').textContent,"Cmd+Option+I");
+  }
   setKey("import-translation","KeyI",{altKey:true});
   setKey("scan","KeyR",{ctrlKey:true,shiftKey:true});
   setKey("insert-translation","F6");
@@ -632,7 +637,7 @@ function assertPhraseOrder(numbers) {
   reopened.window.localStorage.setItem(hotkeyStorage, window.localStorage.getItem(hotkeyStorage));
   runInNewContext(script,{
     document:reopened.window.document,window:reopened.window,
-    require:name=>({photoshop:{...ps,action:{...ps.action,addNotificationListener(){}}},uxp,os:{platform:()=>"win11"}})[name],
+    require:name=>({photoshop:{...ps,action:{...ps.action,addNotificationListener(){}}},uxp,os:{platform:()=>mac?"darwin":"win11"}})[name],
     AbortController,Uint8Array,ArrayBuffer,DataView,setTimeout,clearTimeout,console,
   });
   assert.equal(activeProject(reopened.window.document),customId);

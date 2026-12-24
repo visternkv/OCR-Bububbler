@@ -2,7 +2,7 @@ import { storage, shell } from "uxp";
 import { CHANNEL } from "./transport.mjs";
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const restart = "Перезапустите OCR-Bububbler. Если ошибка повторится, проверьте WebView2 Runtime и установите плагин заново.";
+const windowsRestart = "Перезапустите OCR-Bububbler. Если ошибка повторится, проверьте WebView2 Runtime и установите плагин заново.";
 const binary = { format: storage.formats.binary };
 
 // Some older UXP versions don't expose AbortController or throwIfAborted.
@@ -43,7 +43,7 @@ async function stop(folder) {
   try { await put(folder, "stop"); } catch { /* The worker has already exited. */ }
 }
 
-async function receive(folder, name, signal, report, startup = false) {
+async function receive(folder, name, signal, report, restart, startup = false) {
   const end = Date.now() + (startup ? 35000 : 240000);
   let lastProgress;
   while (Date.now() < end) {
@@ -78,10 +78,11 @@ async function receive(folder, name, signal, report, startup = false) {
   throw new Error("Модуль не ответил. " + restart);
 }
 
-// On Photoshop 24 and 25 the engine runs in the installed Windows WebView2
+// On Photoshop 24 and 25 the engine runs in the installed WebView2 or WebKit
 // host. The launch marker has no document data or code. Only write a job
 // after Photoshop has obtained user consent and the local host is ready.
-export function makeCompatibilityBridge() {
+export function makeCompatibilityBridge(mac = false) {
+  const restart = mac ? "Разрешите открыть start.ilinocr через OCR-Bububbler-Worker. Проверьте обновления Safari и перезапустите Photoshop." : windowsRestart;
   let session;
   async function connect(signal) {
     if (session) {
@@ -97,7 +98,7 @@ export function makeCompatibilityBridge() {
       const error = await shell.openPath(marker.nativePath || storage.localFileSystem.getNativePath(marker),
         "Разрешите запуск локального модуля OCR-Bububbler для Photoshop 24 и 25. Изображения остаются на этом компьютере.");
       if (error) throw new Error("Локальный модуль OCR-Bububbler не открыт. " + error);
-      await receive(folder, "online", signal, null, true);
+      await receive(folder, "online", signal, null, restart, true);
       session = { folder, sequence: 0 };
       return session;
     } catch (err) {
@@ -132,7 +133,7 @@ export function makeCompatibilityBridge() {
         }
         await put(folder, "request.json", JSON.stringify({ id, action, data, bytes: bytes.length }));
         await put(folder, "submit");
-        reply = await receive(folder, "result-" + id + ".json", signal, report);
+        reply = await receive(folder, "result-" + id + ".json", signal, report, restart);
         if (reply?.id !== id || reply.channel !== CHANNEL || !["result", "error"].includes(reply.kind)) {
           throw new Error(restart);
         }

@@ -23,13 +23,14 @@ const firstField = byId("first-number");
 const status = byId("status");
 const applyButton = byId("apply-type");
 const major = parseInt(host?.version, 10) || parseInt(app.version, 10);
+const mac = /^(darwin|mac)/i.test(platform());
 function createEngine() {
-  if (major < 26 || (!major && parseInt(versions?.uxp, 10) < 8)) return makeCompatibilityBridge();
+  if (major < 26 || (!major && parseInt(versions?.uxp, 10) < 8)) return makeCompatibilityBridge(mac);
   const view = document.createElement("webview");
   view.id = "engine";
   view.setAttribute("width", "1px");
   view.setAttribute("height", "1px");
-  const bridge = makeBridge(view);
+  const bridge = makeBridge(view, mac);
   view.setAttribute("src", "plugin:/engine.html");
   document.body.appendChild(view);
   return bridge;
@@ -349,7 +350,7 @@ async function assignSelectedType(keepColor) {
     + (style.missing ? "\n" + templates.fontMessage(style) : ""));
 }
 bindCommand(applyButton, applySelectedType);
-setupShortcuts(commands, templates, showStatus);
+setupShortcuts(commands, templates, showStatus, mac);
 
 firstField.addEventListener("input", () => {
   editedFirstOn = app.documents.length ? app.activeDocument.id : null;

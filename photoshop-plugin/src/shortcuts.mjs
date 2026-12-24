@@ -38,12 +38,13 @@ function baseKey(event) {
   }
 }
 
-function combination(event) {
+function combination(event, mac) {
   const key = baseKey(event);
-  if (!key || event.metaKey) return null;
+  if (!key || (!mac && event.metaKey)) return null;
   const keys = [];
+  if (event.metaKey) keys.push("Cmd");
   if (event.ctrlKey) keys.push("Ctrl");
-  if (event.altKey) keys.push("Alt");
+  if (event.altKey) keys.push(mac ? "Option" : "Alt");
   if (event.shiftKey) keys.push("Shift");
   if (!keys.length && (key === "Enter" || key === "Space")) return null;
   return [...keys, key].join("+");
@@ -98,7 +99,7 @@ function handleButton(element, fn) {
   });
 }
 
-export function setupShortcuts(commands, templates, showStatus) {
+export function setupShortcuts(commands, templates, showStatus, mac = false) {
   const toggle = byId("settings-toggle");
   const workspace = byId("workspace");
   const screen = byId("shortcuts");
@@ -115,7 +116,7 @@ export function setupShortcuts(commands, templates, showStatus) {
       const keys = saved.get(id);
       if (keys) {
         button.setAttribute("data-hint", button.textContent.trim() + " · " + keys);
-        button.setAttribute("aria-keyshortcuts", keys.replace(/^Ctrl\+/, "Control+"));
+        button.setAttribute("aria-keyshortcuts", keys.replace(/^Cmd\+/, "Meta+").replace("Option+", "Alt+").replace(/^Ctrl\+/, "Control+"));
       } else {
         button.removeAttribute("data-hint");
         button.removeAttribute("aria-keyshortcuts");
@@ -258,15 +259,15 @@ export function setupShortcuts(commands, templates, showStatus) {
         consume(event);
         if (event.repeat || modifiers.test(key)) return;
         if (key === "Delete" || key === "Backspace") return clearBinding(recording);
-        const keys = combination(event);
+        const keys = combination(event, mac);
         if (keys) assign(keys);
-        else message("Попробуйте букву, цифру или F-клавишу с Ctrl, Alt или Shift.", true);
+        else message(mac ? "Попробуйте букву или цифру с Cmd, Option, Ctrl или Shift." : "Попробуйте букву, цифру или F-клавишу с Ctrl, Alt или Shift.", true);
       }
       return;
     }
     if (!saved.size || workspace.hidden || event.repeat || modifiers.test(key) ||
         editing(event.target) || editing(document.activeElement) || workspace.querySelector("[data-dragging]")) return;
-    const keys = combination(event);
+    const keys = combination(event, mac);
     if (!keys) return;
     for (const [id, {button, activate}] of commands) {
       if (saved.get(id) !== keys) continue;

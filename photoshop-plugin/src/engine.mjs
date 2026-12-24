@@ -11,7 +11,8 @@ import { bubbleSizeRange, originalMeasure, originalTargetPx } from "./font-size.
 import { groupInBubbles } from "./bubble-groups.mjs";
 import { retryNearby } from "./nearby-ocr.mjs";
 
-const localWorker = window.uxpHost ? null : window.chrome?.webview;
+const macWorker = !window.uxpHost && window.webkit?.messageHandlers?.ocr;
+const localWorker = window.uxpHost ? null : macWorker || window.chrome?.webview;
 const host = window.uxpHost ?? {
   postMessage(message) { localWorker.postMessage(JSON.stringify(message)); },
 };
@@ -344,7 +345,9 @@ async function receive(request) {
   }
 }
 
-if (localWorker) {
+if (macWorker) {
+  window.ocrRequest = receive;
+} else if (localWorker) {
   localWorker.addEventListener("message", event => {
     const message = JSON.parse(event.data);
     if (["hello", "begin", "chunk", "run", "cancel"].includes(message.kind)) receive(message);
