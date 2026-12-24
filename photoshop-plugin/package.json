@@ -1,0 +1,7 @@
+{
+  "name": "ocr-bububbler",
+  "version": "1.6.1",
+  "private": true,
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

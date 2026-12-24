@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>OCR-Bububbler</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main class="panel" id="workspace" tabindex="-1">
+    <div id="text-pane">
+      <div class="row">
+        <div class="grow">
+          <sp-label for="language">Язык OCR</sp-label>
+          <sp-picker id="language" value="kor" title="Язык OCR">
+            <sp-menu slot="options">
+              <sp-menu-item value="kor" selected>Корейский</sp-menu-item>
+              <sp-menu-item value="chi_sim">Китайский (упр.)</sp-menu-item>
+              <sp-menu-item value="jpn">Японский</sp-menu-item>
+            </sp-menu>
+          </sp-picker>
+        </div>
+        <div class="start">
+          <sp-label for="first-number">Первый №</sp-label>
+          <sp-textfield id="first-number" value="1" title="Первый номер бабла"></sp-textfield>
+        </div>
+        <div id="settings-toggle" role="button" tabindex="0" aria-label="Настройки горячих клавиш"
+          aria-controls="shortcuts" data-hint="Настройки горячих клавиш"></div>
+      </div>
+      <sp-button id="scan" variant="cta">Распознать текст</sp-button>
+      <sp-button id="cancel" variant="secondary" hidden>Отменить сканирование</sp-button>
+      <sp-button id="import-translation" variant="secondary">Импорт TXT / DOCX</sp-button>
+      <div class="row scan-actions">
+        <sp-button id="insert-translation" size="s" variant="cta" disabled>Вставить текст</sp-button>
+        <sp-button id="precise-scan" size="s" variant="secondary" title="Выделите баббл (M), чтобы добавить реплику или объединить её части">Точный скан</sp-button>
+      </div>
+      <div id="manual-entry" hidden>
+        <sp-label for="manual-text">Текст выделенной реплики</sp-label>
+        <sp-textarea id="manual-text" placeholder="Введите фразу"></sp-textarea>
+        <div class="row button-pair">
+          <sp-button id="cancel-manual" size="s" variant="secondary">Отмена</sp-button>
+          <sp-button id="add-manual" size="s" variant="cta">Добавить</sp-button>
+        </div>
+      </div>
+    </div>
+    <sp-body id="status" size="S" role="status" aria-live="polite">Откройте страницу в Photoshop.</sp-body>
+    <sp-label id="recognized-label" for="recognized-scroll">Распознанный текст</sp-label>
+    <div id="recognized-scroll" tabindex="0" role="region" aria-label="Распознанный текст">
+      <div id="recognized" role="list">Здесь появятся распознанные реплики.</div>
+    </div>
+    <div id="types-pane">
+      <div class="project-heading">
+        <sp-label for="projects">Типы реплик</sp-label>
+        <div id="current-project"></div>
+      </div>
+      <div id="projects" role="region" tabindex="0" aria-label="Папки проектов"></div>
+      <div class="project-actions">
+        <div id="add-project" role="button" tabindex="0">Добавить папку</div>
+        <div id="add-style" role="button" tabindex="0">Добавить стиль</div>
+      </div>
+      <sp-body size="S" id="style-info"></sp-body>
+      <div id="color-options" hidden>
+        <sp-label for="reply-color">Цвет текста</sp-label>
+        <sp-picker id="reply-color"><sp-menu slot="options"></sp-menu></sp-picker>
+      </div>
+      <sp-body id="selection" size="S"></sp-body>
+      <sp-button id="apply-type" variant="cta">Назначить тип</sp-button>
+    </div>
+  </main>
+  <div id="editor" class="panel" hidden>
+    <div class="editor-fields">
+      <div class="row">
+        <div class="grow">
+          <sp-label for="template-name">Название проекта</sp-label>
+          <sp-textfield id="template-name" placeholder="Название папки"></sp-textfield>
+        </div>
+        <sp-button id="copy-template" variant="secondary" size="s" title="Новый шаблон на основе этого">Создать копию</sp-button>
+      </div>
+      <sp-button id="load-project" size="s" variant="secondary" hidden>Загрузить папку из JSON</sp-button>
+      <sp-body id="load-info" size="S" hidden></sp-body>
+      <div id="parent-row" hidden>
+        <sp-label for="parent-project">В папке</sp-label>
+        <sp-picker id="parent-project"><sp-menu slot="options"></sp-menu></sp-picker>
+      </div>
+      <sp-label for="initial-type">Для новых реплик при вставке</sp-label>
+      <sp-picker id="initial-type"><sp-menu slot="options"></sp-menu></sp-picker>
+      <div class="row section">
+        <div class="grow">
+          <sp-label for="edit-type">Настройки типа</sp-label>
+          <sp-picker id="edit-type"><sp-menu slot="options"></sp-menu></sp-picker>
+        </div>
+        <sp-button id="add-type" variant="secondary" size="s">+ Тип</sp-button>
+      </div>
+      <sp-label for="type-name">Название типа</sp-label>
+      <sp-textfield id="type-name"></sp-textfield>
+      <sp-label for="font-search">Шрифт Photoshop</sp-label>
+      <sp-textfield id="font-search" type="search" placeholder="Поиск по названию"></sp-textfield>
+      <sp-picker id="font" title="Шрифт и начертание"><sp-menu slot="options"></sp-menu></sp-picker>
+      <sp-body id="font-note" size="S" hidden></sp-body>
+      <div class="row pair">
+        <div>
+          <sp-label for="size">Кегль, пт</sp-label>
+          <sp-textfield id="size" placeholder="Авто" title="При вставке в режиме «Авто» используется 70% от размера оригинала"></sp-textfield>
+        </div>
+        <div>
+          <sp-label for="leading">Интерлиньяж, пт</sp-label>
+          <sp-textfield id="leading" placeholder="Авто"></sp-textfield>
+        </div>
+      </div>
+      <div class="row pair">
+        <div>
+          <sp-label for="width">Ширина, %</sp-label>
+          <sp-textfield id="width"></sp-textfield>
+        </div>
+        <div>
+          <sp-label for="height">Высота, %</sp-label>
+          <sp-textfield id="height"></sp-textfield>
+        </div>
+      </div>
+      <div class="row pair">
+        <div>
+          <sp-label for="tracking">Трекинг</sp-label>
+          <sp-textfield id="tracking"></sp-textfield>
+        </div>
+        <div>
+          <sp-label for="color">Цвет, HEX</sp-label>
+          <sp-textfield id="color" placeholder="#000000"></sp-textfield>
+        </div>
+      </div>
+      <sp-checkbox id="bold">Полужирный</sp-checkbox>
+      <sp-checkbox id="italic">Курсив</sp-checkbox>
+      <sp-checkbox id="upper">Все прописные</sp-checkbox>
+      <div class="section" id="transfer">
+        <sp-label for="destination">Перенос стиля в другой проект</sp-label>
+        <sp-picker id="destination"><sp-menu slot="options"></sp-menu></sp-picker>
+        <sp-checkbox id="keep-style">Оставить копию здесь</sp-checkbox>
+      </div>
+      <div class="section">
+        <sp-button id="remove-type" size="s" variant="secondary">Убрать тип</sp-button>
+        <sp-button id="reset-template" size="s" variant="secondary" hidden>Вернуть исходный шаблон</sp-button>
+        <sp-button id="remove-template" size="s" variant="warning" hidden>Удалить папку</sp-button>
+      </div>
+    </div>
+    <sp-body size="S" id="editor-status" role="status" hidden></sp-body>
+    <div class="row button-pair editor-actions">
+      <sp-button id="cancel-edit" size="s" variant="secondary">Отмена</sp-button>
+      <sp-button id="save-template" size="s" variant="cta">Сохранить</sp-button>
+    </div>
+  </div>
+  <div id="shortcuts" class="panel" aria-labelledby="shortcuts-heading" hidden>
+    <div id="shortcuts-heading">Горячие клавиши</div>
+    <div id="shortcut-list">
+      <div class="shortcut-intro">Сочетания работают, пока активна панель OCR-Bububbler.</div>
+      <div id="command-keys"></div>
+      <div id="style-keys-title">Закрепленный шаблон</div>
+      <div id="style-keys"></div>
+    </div>
+    <div id="shortcut-note" role="status" aria-live="polite" hidden></div>
+    <div class="row button-pair editor-actions">
+      <sp-button id="cancel-shortcuts" size="s" variant="secondary">Отмена</sp-button>
+      <sp-button id="save-shortcuts" size="s" variant="cta">Сохранить</sp-button>
+    </div>
+  </div>
+  <div id="icon-tooltip" role="tooltip" hidden></div>
+  <script src="panel.js"></script>
+</body>
+</html>

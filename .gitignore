@@ -1,0 +1,3 @@
+# SpannerCG caches are local. The top-level dist folder holds our OCR source.
+/.spannercg/
+!/dist/

@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 5,
+  "id": "ai.ilin.manhwa.ocr",
+  "name": "OCR-Bububbler",
+  "version": "1.6.1",
+  "main": "index.html",
+  "host": { "app": "PS", "minVersion": "24.0.0" },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "ilin-ocr",
+      "label": { "default": "OCR-Bububbler" },
+      "minimumSize": { "width": 220, "height": 180 },
+      "maximumSize": { "width": 4096, "height": 4096 },
+      "preferredDockedSize": { "width": 300, "height": 545 },
+      "preferredFloatingSize": { "width": 320, "height": 545 }
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "request",
+    "launchProcess": { "extensions": [".ilinocr"] },
+    "webview": {
+      "allow": "yes",
+      "domains": [],
+      "allowLocalRendering": "yes",
+      "enableMessageBridge": "localOnly"
+    }
+  }
+}

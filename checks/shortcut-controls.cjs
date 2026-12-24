@@ -1,0 +1,64 @@
+const assert = require("node:assert/strict");
+
+module.exports = async function verifyShortcutControls(page, checkTooltip, root) {
+  const field = id => page.locator('[data-binding="'+id+'"] .shortcut-key');
+  const gear = page.locator("#settings-toggle");
+  const save = page.locator("#save-shortcuts");
+  const note = page.locator("#shortcut-note");
+  const press = combo => page.keyboard.press(combo);
+  const bind = async (id, combo) => { await field(id).click(); await press(combo); };
+  const shot = name => process.env.ILIN_SCREENSHOTS && page.screenshot({path:root+name+".png"});
+  await page.setViewportSize({width:280,height:550});
+  await checkTooltip(gear, "Настройки горячих клавиш");
+  await shot("gear");
+  await gear.click();
+  assert.ok(await page.locator("#icon-tooltip").isHidden());
+  assert.ok(await page.locator("#workspace").isHidden());
+  assert.equal(await page.locator("#command-keys .shortcut-row").count(),6);
+  assert.equal(await page.locator("#style-keys-title").textContent(), "Закрепленный шаблон");
+  assert.equal(await page.locator("#style-keys .shortcut-row").count(), 10);
+  assert.equal(await page.locator("#style-keys .shortcut-name").first().textContent(), "1-ая позиция");
+  assert.equal(await page.locator("#style-keys .shortcut-name").last().textContent(), "10-ая позиция");
+  await bind("scan","Control+Shift+R");
+  assert.equal(await field("scan").textContent(),"Ctrl+Shift+R");
+  await bind("precise-scan","Control+Shift+R");
+  assert.match(await note.textContent(),/уже назначено.*Распознать текст/);
+  assert.equal(await save.evaluate(el=>el.disabled),true);
+  await shot("duplicate");
+  await press("Escape");
+  assert.equal(await field("precise-scan").textContent(),"Задать");
+  await bind("precise-scan","Alt+S");
+  await bind("insert-translation","F8");
+  await bind("import-translation","Control+I");
+  await bind("apply-type","Control+Enter");
+  await bind("cancel","F12");
+  await page.locator("#style-keys .shortcut-key").first().click();
+  await press("Alt+1");
+  assert.equal(await page.locator("#style-keys .shortcut-key").first().textContent(),"Alt+1");
+  await page.mouse.move(3,3);
+  await shot("settings");
+  for(const [width,height] of [[220,180],[248,350],[360,650]]) {
+    await page.setViewportSize({width,height});
+    const dims=await page.evaluate(()=>{
+      const root=document.getElementById("shortcuts");
+      const list=document.getElementById("shortcut-list");
+      const save=document.getElementById("save-shortcuts").getBoundingClientRect();
+      return [root.scrollWidth-root.clientWidth,list.scrollWidth-list.clientWidth,save.bottom<=window.innerHeight];
+    });
+    assert.deepEqual(dims,[0,0,true]);
+    if(width===220)await shot("keys-mini");
+    if(width===248)await shot("keys-small");
+  }
+  await save.click();
+  assert.equal(await page.locator("#scan").getAttribute("aria-keyshortcuts"),"Control+Shift+R");
+  await checkTooltip(page.locator("#scan"), "Распознать текст · Ctrl+Shift+R");
+  await gear.click();
+  await bind("scan","Delete");
+  assert.equal(await field("scan").textContent(),"Задать");
+  await page.click("#cancel-shortcuts");
+  await gear.click();
+  assert.equal(await field("scan").textContent(),"Ctrl+Shift+R");
+  await press("Escape");
+  assert.ok(await page.locator("#workspace").isVisible());
+  console.log("PASS: keyboard recording, duplicate rejection, cancel, hints, and 220–360 px settings");
+};

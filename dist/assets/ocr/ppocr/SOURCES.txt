@@ -1,0 +1,11 @@
+PP-OCRv5 detector and Korean text recognizer
+PaddleOCR weights converted to ONNX by RapidOCR, model bundle v3.10.0
+https://github.com/RapidAI/RapidOCR/blob/main/python/rapidocr/default_models.yaml
+https://www.modelscope.cn/models/RapidAI/RapidOCR/tree/v3.10.0
+
+4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae  ch_PP-OCRv5_det_mobile.onnx
+cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b  korean_PP-OCRv5_rec_mobile.onnx
+a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7  korean-dict.txt
+
+ONNX Runtime Web 1.23.2, WebAssembly build
+https://www.npmjs.com/package/onnxruntime-web/v/1.23.2

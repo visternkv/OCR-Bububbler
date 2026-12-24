@@ -1,0 +1,24 @@
+The Photoshop plugin reuses the OCR and translation import code and
+bundled models from ILIN IMPERIUM AI.
+
+Tesseract.js and Tesseract.js Core (Apache-2.0)
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+
+Tesseract language data (Apache-2.0)
+https://github.com/tesseract-ocr/tessdata_best/tree/e12c65a915945e4c28e237a9b52bc4a8f39a0cec
+
+The official horizontal and vertical LSTM models are distributed as
+deterministic gzip copies. The Japanese best models are used to retry
+blank lines and columns. The primary Japanese models are from
+https://github.com/naptha/tesseract.js-data (Apache-2.0).
+
+SHA-256 of the packaged best model files:
+639bda86e892fc6ee4f4e167a693d932ac107302b13d962c6b1c966ebb58c5a1  chi_sim.traineddata.gz
+f1f8a6eb30fbd271958e53dce92fe850963d7fdfda6970054366e6e68814105a  chi_sim_vert.traineddata.gz
+d53376010de003dfdf9b2eca60ac82d3ca97bd321d7050a150a5fa0b6e329103  jpn_best.traineddata.gz
+9c0479177510cca2041d31dd9ac7db2346940c5de6e831b07ff9acd8d0a33e01  jpn_vert_best.traineddata.gz
+31bc83f37b49f9c1ca3be2f03626c75e82b539fb7c573046956f66b2bb6739c1  kor.traineddata.gz
+d93ca8aef1f663be5329c405726348c518a264e434efe48544b6764012e42581  kor_vert.traineddata.gz
+
+PP-OCR and ONNX Runtime notices and model sources are in this directory.

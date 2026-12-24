@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+  const messages = [];
+  window.uxpHost = { postMessage: data => { messages.push(data); } };
+  let seq = 0;
+  async function simulate(action, data, bytes = new Uint8Array(0)) {
+    const id = ++seq, channel = "ilin-ocr-v1";
+    const send = fields => {
+      const event = new MessageEvent("message", { data: { channel, id, ...fields } });
+      Object.defineProperty(event, "source", { value: window.uxpHost });
+      dispatchEvent(event);
+    };
+    send({ kind: "begin", action, data, bytes: bytes.length });
+    for (let i = 0; i < bytes.length; i += 64 * 1024) {
+      send({ kind: "chunk", data: btoa(String.fromCharCode(...bytes.subarray(i, i + 64 * 1024))) });
+    }
+    send({ kind: "run" });
+    while (true) {
+      const result = messages.find(m => m.id === id && (m.kind === "result" || m.kind === "error"));
+      if (result?.kind === "error") throw new Error(result.message);
+      if (result?.kind === "result") return result.value;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  }
+</script>
+<script src="./assets/vendor/fflate.js"></script>
+<script src="./engine.js"></script>
