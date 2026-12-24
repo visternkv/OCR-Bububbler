@@ -2,7 +2,7 @@
 
 Плагин для тайпа манхвы и манги в **Photoshop 24.0 и новее** на Windows x64. Распознаёт корейский, японский и упрощённый китайский текст, нумерует бабблы и расставляет готовый перевод по номерам. OCR работает офлайн. [Если плагин не запускается](#если-плагин-не-запускается)
 
-**[Скачать версию 1.6.1 с Google Диска](https://drive.google.com/file/d/1EIzUIyru8sh4nnYrq8UZdt8aR9SXy8EA/view)** · [Релиз на GitHub](https://github.com/visternkv/OCR-Bububbler/releases/tag/v1.6.1)
+**[Скачать версию 1.6.1 с Google Диска](https://drive.google.com/file/d/1EIzUIyru8sh4nnYrq8UZdt8aR9SXy8EA/view)**.
 
 ## Установка
 
